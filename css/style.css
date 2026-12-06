@@ -63,6 +63,10 @@ main { max-width: 880px; margin: 0 auto; padding: 32px 20px 48px; }
 h1 { color: var(--ocean); font-size: 1.9rem; margin: 0 0 16px; border-bottom: 3px solid var(--sea); padding-bottom: 8px; }
 h2 { color: var(--ocean); font-size: 1.2rem; margin: 28px 0 6px; }
 article p { margin: 0 0 14px; }
+h3 { color: var(--sea); font-size: 1.05rem; margin: 18px 0 4px; }
+.price-table { border-collapse: collapse; width: 100%; max-width: 480px; background: #fff; border-radius: 8px; overflow: hidden; }
+.price-table th, .price-table td { padding: 10px 14px; border-bottom: 1px solid #e3e9ec; text-align: left; vertical-align: top; }
+.price-table th { background: var(--ocean); color: #fff; font-weight: 600; }
 .date { color: var(--muted); font-size: .9rem; margin-top: -8px; }
 .back { margin: 0 0 8px; }
 
