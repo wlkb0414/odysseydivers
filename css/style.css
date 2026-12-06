@@ -101,6 +101,13 @@ h3 { color: var(--sea); font-size: 1.05rem; margin: 18px 0 4px; }
 .post-list { list-style: none; padding: 0; }
 .post-list li { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .post-list h2 { margin: 0 0 4px; }
+.post-list li { display: grid; grid-template-columns: 160px 1fr; column-gap: 18px; }
+.post-list li > :not(.thumb) { grid-column: 2; min-width: 0; }
+.post-list p, article p { overflow-wrap: anywhere; }
+.post-list .thumb { grid-row: 1 / span 3; }
+.post-list .thumb img { width: 160px; height: 110px; object-fit: cover; border-radius: 6px; display: block; }
+img.cover { width: 100%; max-height: 420px; object-fit: cover; border-radius: 8px; margin: 4px 0 20px; display: block; }
+@media (max-width: 560px) { .post-list li { display: block; } .post-list .thumb img { width: 100%; height: 160px; margin-bottom: 10px; } }
 .post-list a { text-decoration: none; }
 
 /* footer */
