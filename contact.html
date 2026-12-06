@@ -108,6 +108,7 @@
     if (file && file.files.length) return; // 附檔案：一般送出，保留附件
     e.preventDefault();
     btn.disabled = true; btn.textContent = '送出中…';
+    status.textContent = '資料傳送中，大約需要 30 秒，請不要關閉這個頁面。';
     var data = new FormData(form);
     data.delete('健康聲明書');
     fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
