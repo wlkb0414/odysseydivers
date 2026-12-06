@@ -70,6 +70,24 @@ article p { margin: 0 0 14px; }
 .route-card li { margin-bottom: 10px; }
 .badge { display: inline-block; background: #f0a030; color: #fff; font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; margin-right: 6px; vertical-align: 2px; }
 .note { color: var(--muted); font-size: .9rem; }
+.quick-contact { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 24px; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 24px; background: var(--ocean); color: #fff; text-decoration: none; font-weight: 600; border: 0; font-size: 1rem; cursor: pointer; font-family: inherit; }
+.btn:hover { background: var(--ocean-dark); }
+.btn-line { background: #06c755; }
+.btn-line:hover { background: #05a647; }
+.contact-form { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.contact-form fieldset { border: 1px solid #dbe5ea; border-radius: 8px; padding: 12px 16px 6px; margin: 0 0 18px; }
+.contact-form legend { color: var(--ocean); font-weight: 700; padding: 0 6px; }
+.contact-form label { display: block; margin-bottom: 12px; font-weight: 600; }
+.contact-form input:not([type=checkbox]), .contact-form select, .contact-form textarea { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid #c6d3da; border-radius: 6px; font: inherit; font-weight: 400; background: #fff; }
+.contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 2px solid var(--sea); border-color: transparent; }
+.contact-form .check { font-weight: 400; }
+.contact-form .check input { margin-right: 6px; transform: scale(1.15); }
+.contact-form .row { display: flex; gap: 12px; flex-wrap: wrap; }
+.contact-form .row label { flex: 1 1 200px; }
+.btn-submit { width: 100%; padding: 12px; font-size: 1.1rem; }
+.req { color: #d9534f; }
+.hp { display: none !important; }
 h3 { color: var(--sea); font-size: 1.05rem; margin: 18px 0 4px; }
 .price-table { border-collapse: collapse; width: 100%; max-width: 480px; background: #fff; border-radius: 8px; overflow: hidden; }
 .price-table th, .price-table td { padding: 10px 14px; border-bottom: 1px solid #e3e9ec; text-align: left; vertical-align: top; }

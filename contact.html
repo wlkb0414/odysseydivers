@@ -32,11 +32,70 @@
 <main>
 <h1>聯絡方式</h1>
 <article>
-<p>Email：<a href="mailto:odysseydivers68@gmail.com">odysseydivers68@gmail.com</a><br>
-Mobile：<a href="tel:+886920309066">0920-309-066</a><br>
-Facebook：<a href="https://www.facebook.com/odysseydiving" target="_blank" rel="noopener">Odyssey Divers Hostel 。小琉球.奧之海潛水旅宿</a><br>
-Line：@238ivxaf（記得要加@喔！）</p>
-<!-- 原 Wix 網站在這裡有聯絡表單（Name / Email / Phone / Subject / Message）。靜態網站無法直接寄信，之後可接 Google 表單或 Formspree。 -->
+<div class="quick-contact">
+<a class="btn btn-line" href="https://lin.ee/zwYmDRZ" target="_blank" rel="noopener">加 LINE（@238ivxaf）</a>
+<a class="btn" href="tel:+886920309066">打電話 0920-309-066</a>
+<a class="btn" href="mailto:odysseydivers68@gmail.com">寄 Email</a>
+<a class="btn" href="https://www.facebook.com/odysseydiving" target="_blank" rel="noopener">Facebook 粉絲頁</a>
+</div>
+
+<h2>線上報名／詢問表單</h2>
+<p>填好送出後，我們會盡快用 Email、電話或 LINE 回覆你。標 <span class="req">*</span> 的欄位為必填。</p>
+
+<form class="contact-form" action="https://formsubmit.co/odysseydivers68@gmail.com" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="_subject" value="【網站表單】奧之海潛水 報名／詢問">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_next" value="https://wlkb0414.github.io/odysseydivers/thanks.html">
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+
+  <fieldset>
+    <legend>聯絡資料</legend>
+    <label>姓名 <span class="req">*</span><input type="text" name="姓名" required></label>
+    <label>Email <span class="req">*</span><input type="email" name="email" required></label>
+    <label>手機 <span class="req">*</span><input type="tel" name="手機" required></label>
+    <label>LINE ID<input type="text" name="LINE ID"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>課程與日期</legend>
+    <label>想參加的課程 <span class="req">*</span>
+      <select name="想參加的課程" required>
+        <option value="">請選擇</option>
+        <option>體驗潛水</option>
+        <option>開放水域潛水員（OW）</option>
+        <option>進階開放水域潛水員（AOW）</option>
+        <option>高氧潛水員</option>
+        <option>還不確定／其他</option>
+      </select>
+    </label>
+    <div class="row">
+      <label>預計抵達日期<input type="date" name="預計抵達日期"></label>
+      <label>預計離開日期<input type="date" name="預計離開日期"></label>
+    </div>
+    <label>人數 <span class="req">*</span><input type="number" name="人數" min="1" value="1" required></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>住宿與代訂需求</legend>
+    <label class="check"><input type="checkbox" name="代訂：背包客房住宿" value="需要"> 背包客房住宿</label>
+    <label class="check"><input type="checkbox" name="代訂：船票（泰富／藍白）" value="需要"> 船票代訂（泰富／藍白）</label>
+    <label class="check"><input type="checkbox" name="代訂：機車（金好騎）" value="需要"> 機車代訂（金好騎）</label>
+    <label class="check"><input type="checkbox" name="代訂：島上活動（浮潛／獨木舟／SUP）" value="需要"> 島上活動代訂（浮潛／獨木舟／SUP）</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>健康聲明書</legend>
+    <p class="note">參加任何潛水活動前都需要填寫健康聲明書。若表上任一項回答「是」，需經醫師評估同意後才能下水。</p>
+    <label>上傳已填好的健康聲明書（PDF 或照片，選填，也可以報到時現場填寫）
+      <input type="file" name="健康聲明書" accept=".pdf,image/*">
+    </label>
+    <label class="check"><input type="checkbox" name="健康聲明" value="已了解" required> 我了解參加潛水活動需填寫健康聲明書，並會如實填寫 <span class="req">*</span></label>
+  </fieldset>
+
+  <label>想問的問題／備註<textarea name="備註" rows="5"></textarea></label>
+
+  <button type="submit" class="btn btn-submit">送出</button>
+</form>
 </article>
 
 </main>
