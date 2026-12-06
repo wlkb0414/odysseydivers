@@ -95,7 +95,33 @@
   <label>想問的問題／備註<textarea name="備註" rows="5"></textarea></label>
 
   <button type="submit" class="btn btn-submit">送出</button>
+  <p class="form-status" role="status"></p>
 </form>
+<script>
+// 沒附檔案時用 AJAX 送出，成功後跳到我們自己的感謝頁；有附檔案或失敗時改用一般送出
+(function () {
+  var form = document.querySelector('.contact-form');
+  var status = form.querySelector('.form-status');
+  var btn = form.querySelector('button[type=submit]');
+  form.addEventListener('submit', function (e) {
+    var file = form.querySelector('input[type=file]');
+    if (file && file.files.length) return; // 附檔案：一般送出，保留附件
+    e.preventDefault();
+    btn.disabled = true; btn.textContent = '送出中…';
+    var data = new FormData(form);
+    data.delete('健康聲明書');
+    fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+      method: 'POST', body: data, headers: { 'Accept': 'application/json' }
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (String(j.success) === 'true') { window.location.href = form.querySelector('[name=_next]').value; }
+      else { throw new Error(j.message || 'failed'); }
+    }).catch(function () {
+      status.textContent = '送出時發生問題，請改用 LINE 或電話聯絡我們，或稍後再試。';
+      btn.disabled = false; btn.textContent = '送出';
+    });
+  });
+})();
+</script>
 </article>
 
 </main>
