@@ -246,3 +246,29 @@ main.home h2 { font-size: 1.6rem; border-bottom: 3px solid var(--sea); padding-b
 .faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: var(--sea); }
 .faq details[open] summary::after { content: "−"; }
 .faq details p { margin: 0; padding: 0 16px 14px; }
+
+/* ---------- packages / fun dive ---------- */
+.pkg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 8px 0 12px; }
+.pkg { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 16px 20px; border-top: 4px solid #f0a030; display: flex; flex-direction: column; }
+.pkg h3 { margin: 0 0 8px; color: var(--ocean); font-size: 1.15rem; }
+.pkg .fee-list { flex: 1; }
+.pkg-price { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pkg-price div { background: #fdf3e3; border-radius: 8px; padding: 8px 10px; text-align: center; line-height: 1.4; }
+.pkg-price span { display: block; font-size: .8rem; color: var(--muted); }
+.pkg-price strong { color: #e07b00; font-size: 1.1rem; }
+.fun-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.fun-tables .fee-box { margin: 0; padding-bottom: 10px; }
+.fun-tables h3 { margin: 4px 0 8px; }
+.fun-tables .price-table { max-width: none; }
+.gallery.dm { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.gallery.dm img { aspect-ratio: 3 / 4; }
+.pkg-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.pkg-mini a { display: flex; flex-direction: column; gap: 4px; background: #fff; border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); border-left: 4px solid #f0a030; transition: transform .15s; line-height: 1.5; }
+.pkg-mini a:hover { transform: translateY(-3px); }
+.pkg-mini .tag { align-self: flex-start; }
+.tag.fun { background: #fdf0dc; color: #b86a00; }
+.pkg-mini strong { font-size: 1.2rem; color: var(--ocean); }
+.pkg-mini small { color: var(--muted); }
+.pkg-mini em { font-style: normal; font-weight: 700; color: #e07b00; }
+.price-table td:last-child { white-space: nowrap; }
+[id] { scroll-margin-top: 90px; }
