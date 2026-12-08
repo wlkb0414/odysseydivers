@@ -272,3 +272,20 @@ main.home h2 { font-size: 1.6rem; border-bottom: 3px solid var(--sea); padding-b
 .pkg-mini em { font-style: normal; font-weight: 700; color: #e07b00; }
 .price-table td:last-child { white-space: nowrap; }
 [id] { scroll-margin-top: 90px; }
+
+/* ---------- coach card ---------- */
+.coach-card { display: grid; grid-template-columns: 280px 1fr; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.coach-card > img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; object-position: center 30%; display: block; }
+.coach-body { padding: 20px 24px; }
+.coach-body h3 { margin: 0 0 8px; font-size: 1.5rem; color: var(--ocean); }
+.coach-body h3 small { font-size: 1rem; color: var(--muted); font-weight: 400; }
+.coach-body .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.coach-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.coach-stats div { background: #e6f3f8; border-radius: 8px; padding: 8px; text-align: center; line-height: 1.4; }
+.coach-stats strong { display: block; font-size: 1.4rem; color: var(--ocean); }
+.coach-stats span { font-size: .8rem; color: var(--muted); }
+.coach-body blockquote { margin: 0; padding: 4px 0 4px 14px; border-left: 3px solid #f0a030; color: var(--text); font-size: .98rem; }
+@media (max-width: 640px) {
+  .coach-card { grid-template-columns: 1fr; }
+  .coach-card > img { min-height: 0; aspect-ratio: 4 / 3; }
+}
