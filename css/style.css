@@ -224,3 +224,25 @@ main.home h2 { font-size: 1.6rem; border-bottom: 3px solid var(--sea); padding-b
   .pathway small { flex-basis: 100%; padding-left: 36px; order: 3; }
   .pathway em { margin: 0 0 0 auto; }
 }
+
+/* ---------- fees / plans / faq ---------- */
+.fee-box { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 14px 20px 6px; margin: 8px 0 16px; }
+.fee-price { font-size: 1.6rem; font-weight: 700; color: #e07b00; margin: 0 0 6px; }
+.fee-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; }
+.fee-cols h3 { margin-top: 6px; }
+.fee-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.fee-list li { position: relative; padding-left: 26px; margin-bottom: 4px; }
+.fee-list li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.fee-list.inc li::before { content: "✓"; color: #1e9e5a; }
+.fee-list.exc li::before { content: "✕"; color: #b9473f; }
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 8px 0 18px; }
+.plan { position: relative; background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 16px 20px 6px; border-top: 4px solid var(--sea); }
+.plan h3 { margin: 0 0 6px; color: var(--ocean); }
+.plan .plan-time { color: var(--muted); font-size: .9rem; margin: -4px 0 8px; }
+.plan-badge { position: absolute; top: -12px; right: 14px; background: #f0a030; color: #fff; font-size: .75rem; font-weight: 700; padding: 1px 10px; border-radius: 10px; }
+.faq details { background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.07); margin-bottom: 10px; }
+.faq summary { cursor: pointer; padding: 12px 44px 12px 16px; font-weight: 700; color: var(--ocean); list-style: none; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: var(--sea); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0; padding: 0 16px 14px; }
