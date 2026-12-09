@@ -289,3 +289,5 @@ main.home h2 { font-size: 1.6rem; border-bottom: 3px solid var(--sea); padding-b
   .coach-card { grid-template-columns: 1fr; }
   .coach-card > img { min-height: 0; aspect-ratio: 4 / 3; }
 }
+
+.dl{display:inline-block;margin-top:.5em;font-weight:600}
