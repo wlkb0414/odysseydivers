@@ -295,3 +295,7 @@ main.home h2 { font-size: 1.6rem; border-bottom: 3px solid var(--sea); padding-b
 .plan-ask{margin-top:auto;padding-top:.6em;border-top:1px dashed #cfd8dc;font-size:.92em;color:#546e7a}
 .tech-cards .plan{display:flex;flex-direction:column}
 .tag.tech{background:#102a43;color:#fff}
+
+.pkg-checkin{margin:-.2em 0 .6em;font-size:.92em;color:#00796b;font-weight:600}
+.tag.ow{background:#e3f2fd;color:#0d47a1}
+@media (max-width:480px){.pkg-price strong{white-space:nowrap;font-size:.95em}}
