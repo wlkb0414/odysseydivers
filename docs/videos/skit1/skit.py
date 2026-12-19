@@ -9,6 +9,9 @@ S = 2                      # supersampling for the scene
 SH = 1310                  # scene height (y 330..1640)
 OUT = sys.argv[1] if len(sys.argv) > 1 else "skit.mp4"
 PREVIEW = sys.argv[2:]
+TM = json.load(open(os.environ["TIMEMAP"])) if os.environ.get("TIMEMAP") else {"knots": [[0, 0], [DUR, DUR]], "dur": DUR}
+TALK = TM.get("talk", {})
+NOW = 0.0
 
 SANS_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 SANS_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
@@ -16,7 +19,7 @@ def F(p, s): return ImageFont.truetype(p, s, index=3)
 f_title = F(SANS_B, 60); f_sub = F(SANS_B, 48); f_brand = F(SANS_R, 30)
 
 BAND = (12, 58, 92); WHITE = (255, 255, 255); GOLD = (255, 214, 120)
-SKIN = (226, 170, 120); NAVY = (30, 52, 100); BLACK = (28, 30, 38); GREYSKIN = (176, 190, 196)
+SKIN = (214, 152, 104); NAVY = (30, 52, 100); BLACK = (28, 30, 38); GREYSKIN = (176, 190, 196)
 CREAM = (252, 244, 228); WOOD = (190, 140, 96); WOOD_D = (160, 112, 76)
 BCOL = [(255, 99, 99), (255, 190, 70), (96, 200, 120), (90, 160, 255), (190, 120, 240), (255, 130, 200)]
 
@@ -52,7 +55,7 @@ def txt(d, x, y, s, size, fill, anchor="mm"):
     d.text((X(x), Y(y)), s, font=F(SANS_B, int(size * Z * S)), fill=fill, anchor=anchor)
 
 # ---- characters ---------------------------------------------------------
-def draw_wang(d, x, y, mood="smile", arm=None, lookx=0):
+def draw_wang(d, x, y, mood="smile", arm=None, lookx=0, talk=0.0, blink=False):
     """bust. (x, y) = head centre. arm = (hand_x, hand_y) of his raised right arm (viewer-left)"""
     rrect(d, x - 150, y + 100, x + 150, y + 420, 70, fill=NAVY)
     txt(d, x, y + 220, "奧之海", 34, (200, 225, 245))
@@ -66,10 +69,19 @@ def draw_wang(d, x, y, mood="smile", arm=None, lookx=0):
     ell(d, x - 100, y + 8, 14, 22, fill=SKIN); ell(d, x + 100, y + 8, 14, 22, fill=SKIN)
     d.pieslice([X(x) - R(106), Y(y) - R(116), X(x) + R(106), Y(y) + R(100)], 180, 360, fill=BLACK)
     rrect(d, x - 104, y - 40, x - 70, y + 4, 10, fill=BLACK); rrect(d, x + 70, y - 40, x + 104, y + 4, 10, fill=BLACK)
+    for k in range(-2, 3):
+        poly(d, [(x + k * 36 - 22, y - 100 + abs(k) * 6), (x + k * 36, y - 138 - (12 if k % 2 == 0 else 0) + abs(k) * 5), (x + k * 36 + 22, y - 100 + abs(k) * 6)], BLACK)
+    line(d, [(x - 106, y - 62), (x + 106, y - 62)], 14, (70, 84, 110))          # mask strap
+    rrect(d, x - 64, y - 100, x + 64, y - 42, 18, fill=(36, 170, 196))          # dive mask pushed up
+    rrect(d, x - 52, y - 92, x + 52, y - 50, 12, fill=(176, 230, 244))
+    line(d, [(x - 40, y - 84), (x - 14, y - 84)], 6, (235, 250, 255))
     for sx in (-1, 1):
-        circ(d, x + sx * 38 + lookx, y + 14, 9, fill=BLACK)
+        if blink: line(d, [(x + sx * 38 + lookx - 11, y + 14), (x + sx * 38 + lookx + 11, y + 14)], 5, BLACK)
+        else: circ(d, x + sx * 38 + lookx, y + 14, 9, fill=BLACK)
         line(d, [(x + sx * 62, y - 14), (x + sx * 20, y - 22 + (6 if sx > 0 else 0))], 7, BLACK)
-    if mood == "laugh":
+    if talk > 0:
+        ell(d, x, y + 62, 26, 8 + 26 * talk, fill=(120, 40, 40))
+    elif mood == "laugh":
         d.pieslice([X(x - 42), Y(y + 40), X(x + 42), Y(y + 100)], 0, 180, fill=(120, 40, 40))
         d.pieslice([X(x - 42), Y(y + 40), X(x + 42), Y(y + 70)], 0, 180, fill=WHITE)
     elif mood == "surprise":
@@ -78,25 +90,31 @@ def draw_wang(d, x, y, mood="smile", arm=None, lookx=0):
         arc(d, x, y + 40, 44, 30, 20, 160, 7, (120, 50, 40))
     circ(d, x - 62, y + 44, 14, fill=(240, 140, 120)); circ(d, x + 62, y + 44, 14, fill=(240, 140, 120))
 
-def draw_alien(d, x, y, mood="curious", eye=1.0, tilt=0, arms=None, sweat=False):
+def draw_alien(d, x, y, mood="curious", eye=1.0, tilt=0, arms=None, sweat=False, talk=0.0, blink=False):
     """bust of the alien 小外. arms = ((lhx,lhy),(rhx,rhy)) hand positions"""
     rrect(d, x - 190, y + 110, x + 190, y + 440, 90, fill=BLACK)
     line(d, [(x, y + 140), (x, y + 330)], 7, (70, 78, 92))                       # half-open zipper
     poly(d, [(x - 30, y + 140), (x + 30, y + 140), (x, y + 210)], (210, 215, 225))
     rrect(d, x - 24, y + 80, x + 24, y + 130, 12, fill=GREYSKIN)
+    rrect(d, x - 150, y + 235, x - 50, y + 282, 8, fill=WHITE); txt(d, x - 100, y + 260, "小外", 28, BLACK)
     if arms:
         for sx, hnd in ((-1, arms[0]), (1, arms[1])):
             sh = (x + sx * 160, y + 190); el = ((sh[0] + hnd[0]) / 2, (sh[1] + hnd[1]) / 2 + 40)
-            line(d, [sh, el, hnd], 50, BLACK); circ(d, hnd[0], hnd[1], 30, fill=GREYSKIN)
+            line(d, [sh, el, hnd], 56, BLACK); circ(d, hnd[0], hnd[1], 42, fill=BLACK); circ(d, hnd[0], hnd[1], 24, fill=GREYSKIN)
     ex = tilt
+    line(d, [(x + ex + 6, y - 118), (x + ex + 22, y - 176)], 7, (150, 162, 170))
+    pulse = 0.5 + 0.5 * math.sin(NOW * 6)
+    circ(d, x + ex + 22, y - 184, 20 + 6 * pulse, fill=(255, 236, 150)); circ(d, x + ex + 22, y - 184, 13, fill=(255, 200, 60))
     ell(d, x + ex, y, 112, 128, fill=GREYSKIN)
     ell(d, x + ex - 20, y - 70, 40, 22, fill=(196, 208, 214))
     for sx in (-1, 1):
-        ey = y - 6; er = 1.0 + 0.55 * (eye - 1)
+        ey = y - 6; er = (1.0 + 0.55 * (eye - 1)) * (0.1 if blink else 1.0)
         pts = [(x + ex + sx * 18, ey - 2 * er), (x + ex + sx * 86, ey - 40 * er), (x + ex + sx * 72, ey + 30 * er), (x + ex + sx * 26, ey + 40 * er)]
         ell(d, x + ex + sx * 52, ey + 4 * er, 38 * (0.5 + 0.5 * er), 50 * er, fill=(18, 20, 28))
         circ(d, x + ex + sx * 52 - 10, ey - 20 * er, 11 * er, fill=WHITE); circ(d, x + ex + sx * 52 + 12, ey + 18 * er, 5 * er, fill=WHITE)
-    if mood == "surprise":
+    if talk > 0:
+        ell(d, x + ex, y + 80, 20, 6 + 24 * talk, fill=(50, 30, 40))
+    elif mood == "surprise":
         ell(d, x + ex, y + 82, 20, 28, fill=(50, 30, 40))
     elif mood == "grin":
         arc(d, x + ex, y + 62, 40, 26, 20, 160, 7, (50, 30, 40))
@@ -104,6 +122,7 @@ def draw_alien(d, x, y, mood="curious", eye=1.0, tilt=0, arms=None, sweat=False)
         line(d, [(x + ex - 24, y + 84), (x + ex + 24, y + 84)], 7, (50, 30, 40))
     else:
         arc(d, x + ex, y + 70, 24, 14, 20, 160, 6, (50, 30, 40))
+    circ(d, x + ex - 72, y + 52, 14, fill=(160, 205, 175)); circ(d, x + ex + 72, y + 52, 14, fill=(160, 205, 175))
     if sweat:
         for k, (dx, dy) in enumerate(((130, -10), (150, 40))):
             poly(d, [(x + dx, y + dy - 26), (x + dx - 14, y + dy + 6), (x + dx + 14, y + dy + 6)], (140, 210, 250))
@@ -185,7 +204,8 @@ SHOTS = [  # (start, end, caption, speaker)
 ]
 
 def scene(t):
-    global Z, CX, CY
+    global Z, CX, CY, NOW
+    NOW = t
     im = Image.new("RGB", (W * S, SH * S), CREAM); d = ImageDraw.Draw(im)
     Z, CX, CY = 1.0, 540, 655
     shot = next(i for i, s in enumerate(SHOTS) if s[0] <= t < s[1]) if t < DUR else 8
@@ -193,6 +213,12 @@ def scene(t):
     ax, ay = 300, 560; wx, wy = 790, 590; tx, ty = 560, 700
     mood_a, mood_w, eye, sweat = "curious", "smile", 1.0, False
     arms_a = None; arm_w = None; tank_glow = 0.0; show_tank = True; show_chars = True
+    tk = TALK.get(str(shot)); spk = SHOTS[shot][3]
+    talking = bool(tk) and tk[0] <= u <= tk[1]
+    ta = (0.4 + 0.6 * abs(math.sin(t * 17))) if talking and spk == "alien" else 0.0
+    tw = (0.4 + 0.6 * abs(math.sin(t * 17))) if talking and spk == "wang" else 0.0
+    bl_a = ((t * 0.37) % 1.0) < 0.045; bl_w = ((t * 0.29 + 0.5) % 1.0) < 0.045
+    bob_a = 4 * math.sin(t * 3.1); bob_w = 4 * math.sin(t * 2.7 + 1)
 
     if shot == 0:
         sh = 10 * math.sin(t * 28) * (1 if u < 0.85 else 0.2)
@@ -227,6 +253,8 @@ def scene(t):
         Z, CX, CY = 1.5 if u < 0.85 else lerp(1.5, 1.0, ease((u - 0.85) / 0.15)), 320, 600
         mood_a = "surprise" if u < 0.55 else "flat"; eye = 1.2; show_tank = False
 
+    Z *= 1 + 0.05 * u                                   # slow push-in on every shot
+    if shot == 8 and 0.18 < u < 0.4: CX += 16 * math.sin(t * 80) * (1 - (u - 0.18) / 0.22)   # shake on the pop
     background(d, t)
 
     if shot == 3:   # booth of air
@@ -255,10 +283,10 @@ def scene(t):
             wx_use = lerp(790, 940, ease(u * 2)); wy_use = lerp(590, 760, ease(u * 2))
         else:
             wx_use = wx
-        draw_wang(d, wx_use, wy_use, mood_w, arm_w)
+        draw_wang(d, wx_use, wy_use + bob_w, mood_w, arm_w, talk=tw, blink=bl_w)
         if show_tank and shot not in (3,):
             draw_tank(d, tx, ty, tank_glow)
-        draw_alien(d, ax, ay, mood_a, eye, arms=arms_a, sweat=sweat)
+        draw_alien(d, ax, ay + bob_a, mood_a, eye, arms=arms_a, sweat=sweat, talk=ta, blink=bl_a)
         if shot == 1 and u >= 0.6:   # keep hand over the tank
             circ(d, arm_w[0], arm_w[1], 32, fill=SKIN)
         if shot == 5 and arms_a:
@@ -281,7 +309,7 @@ def scene(t):
         txt(d, 540, 1100, f"氣球 × {cnt}", 78, (200, 70, 70))
     if shot == 7:
         balloons_layer(d, 70, t, 1250, spread=1.0)
-        draw_wang(d, wx, lerp(1050, 590, ease((u - 0.1) / 0.35)), "laugh", arm_w) if u > 0.1 else None
+        draw_wang(d, wx, lerp(1050, 590, ease((u - 0.1) / 0.35)) + bob_w, "laugh", arm_w, talk=tw, blink=bl_w) if u > 0.1 else None
         # front balloons overlap the lower part of 老王 and the alien
         rng = np.random.default_rng(5)
         for k in range(26):
@@ -289,20 +317,20 @@ def scene(t):
         txt(d, 540, 400, "20 米：3 大氣壓，用氣量 ×3", 44, (30, 100, 170)) if u > 0.5 else None
     if shot == 8:
         # alien with a balloon; it pops
-        popped = u > 0.5
+        popped = u > 0.18
         bx, by = ax + 190, ay - 40
         if not popped:
             draw_balloon(d, bx, by, 64, BCOL[0])
             arms = ((ax + 160, ay + 200), (bx - 10, by + 120))
         else:
-            k = (u - 0.5) / 0.5
-            for q in range(10):
+            k = min(1.0, (u - 0.18) / 0.35)
+            for q in range(10 if u < 0.5 else 0):
                 ang = q * math.pi / 5
                 line(d, [(bx + math.cos(ang) * (30 + 90 * k), by + math.sin(ang) * (30 + 90 * k)),
                          (bx + math.cos(ang) * (60 + 140 * k), by + math.sin(ang) * (60 + 140 * k))], 10, (255, 120, 90))
             arms = ((ax + 160, ay + 200), (bx - 10, by + 120))
-            txt(d, bx + 10, by - 150 * k - 30, "啪！", 70, (230, 80, 60))
-        line(d, [(ax + 160, ay + 190), arms[1]], 46, BLACK); circ(d, arms[1][0], arms[1][1], 30, fill=GREYSKIN)
+            if u < 0.62: txt(d, bx + 10, by - 150 * k - 30, "啪！", 70, (230, 80, 60))
+        line(d, [(ax + 160, ay + 190), arms[1]], 56, BLACK); circ(d, arms[1][0], arms[1][1], 42, fill=BLACK); circ(d, arms[1][0], arms[1][1], 24, fill=GREYSKIN)
         if u > 0.62:
             pass
     img = im.resize((W, SH), Image.LANCZOS)
@@ -331,7 +359,6 @@ if PREVIEW:
     for s in PREVIEW: frame(float(s)).save(f"{OUT}_{s}.png")
     sys.exit()
 
-TM = json.load(open(os.environ["TIMEMAP"])) if os.environ.get("TIMEMAP") else {"knots": [[0, 0], [DUR, DUR]], "dur": DUR}
 def tmap(tr):
     K = TM["knots"]
     for (r0, d0), (r1, d1) in zip(K, K[1:]):
