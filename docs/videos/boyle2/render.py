@@ -190,14 +190,14 @@ def draw_lungs(g, f, t):
             g.ellipse([x - r, y - r, x + r, y + r], outline=sc(WHITE, bo * (1 - u)), width=3)
 
 # ---- Reels safe zone (top 14% / bottom 65% / right side for buttons) ----
-SRC0, SRC1 = 390, 1530            # rows of the original drawing that hold the scene
-SS = 0.70                          # scene scale
-DX, DY = int((W - W * SS) / 2), 462
+SRC0, SRC1 = 330, 1600            # rows of the original drawing that hold the scene
+SS = 1.00                          # scene scale
+DX, DY = int((W - W * SS) / 2), 465
 def safe_fit(arr):
     """shrink the scene layer and place it inside the safe zone; returns float32 full frame"""
     crop = Image.fromarray(arr[SRC0:SRC1])
     sw, sh = int(W * SS), int((SRC1 - SRC0) * SS)
-    small = np.asarray(crop.resize((sw, sh), Image.LANCZOS), np.float32)
+    small = np.asarray(crop if SS == 1 else crop.resize((sw, sh), Image.LANCZOS), np.float32)
     out = np.zeros((H, W, 3), np.float32); out[DY:DY + sh, DX:DX + sw] = small
     return out
 BAND_TOP0, BAND_TOP1 = 250, 462    # title + subtitle band
@@ -291,7 +291,7 @@ def frame(t):
     d.rectangle([0, BAND_TOP0, W, BAND_TOP1], fill=BAND)
     d.line([(W / 2 - 300, 362), (W / 2 + 300, 362)], fill=(40, 95, 130), width=2)
     d.text((W / 2, 306), "上升時，為什麼不能憋氣？", font=f_title, fill=WHITE, anchor="mm")
-    d.text((W / 2, 1290), "小琉球・奧之海潛水", font=f_brand, fill=(150, 180, 200), anchor="mm")
+    d.text((W / 2, 1780), "小琉球・奧之海潛水", font=f_brand, fill=(150, 180, 200), anchor="mm")
     ta = seg(t, S[11] + 0.1, S[11] + 0.8)
     if ta > 0:
         tl = Image.new("RGB", (W, H), (0, 0, 0)); td = ImageDraw.Draw(tl)
