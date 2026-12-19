@@ -70,7 +70,7 @@ def tip_dot(d, p, r=9):
     if p: d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=(255, 250, 230))
 
 SUBS = [
-    (0.3, 3.0, "為什麼下水的前 10 米，耳朵最痛？"),
+    (0.3, 3.0, "下潛時，哪一段的壓力變化最大？"),
     (3.0, 5.2, "我們帶一顆氣球往下潛"),
     (5.2, 8.4, "到 10 米，壓力變 2 倍，體積剩一半"),
     (8.4, 11.4, "20 米剩 1/3，30 米剩 1/4"),
@@ -261,7 +261,7 @@ def frame(t):
     # bands
     d.rectangle([0, TOP0, W, TOP1], fill=BAND); d.rectangle([0, BOT0, W, BOT1], fill=BAND)
     d.rectangle([0, 0, W, TOP0], fill=(0, 0, 0)); d.rectangle([0, BOT1, W, H], fill=(0, 0, 0))
-    d.text((W / 2, (TOP0 + TOP1) / 2 - 6), "耳朵為什麼一下水就痛？", font=f_title, fill=WHITE, anchor="mm")
+    d.text((W / 2, (TOP0 + TOP1) / 2 - 6), "下潛時，耳朵為什麼要平衡？", font=f_title, fill=WHITE, anchor="mm")
     d.text((W / 2, BOT1 - 34), "小琉球・奧之海潛水", font=f_brand, fill=(170, 200, 220), anchor="mm")
     ta = seg(t, 21.6, 22.3)
     if ta > 0:
