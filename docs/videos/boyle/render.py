@@ -15,8 +15,8 @@ SERIF = "/usr/share/fonts/truetype/freefont/FreeSerif.ttf"
 def F(path, size, idx=3):
     return ImageFont.truetype(path, size, index=idx) if path.endswith("ttc") else ImageFont.truetype(path, size)
 
-f_title = F(SANS_B, 64); f_sub = F(SANS_B, 46); f_lab = F(SANS_R, 38)
-f_tick = F(SANS_R, 34); f_brand = F(SANS_R, 30); f_delta = F(SANS_B, 40)
+f_title = F(SANS_B, 64); f_sub = F(SANS_B, 46); f_lab = F(SANS_R, 46)
+f_tick = F(SANS_R, 42); f_brand = F(SANS_R, 30); f_delta = F(SANS_B, 40)
 f_math_i = F(SERIF_I, 64); f_math = F(SERIF, 64); f_cjk_math = F(SANS_B, 56)
 
 BAND = (12, 58, 92)        # deep ocean blue bands
@@ -37,12 +37,12 @@ def seg(t, a, b): return ease((t - a) / (b - a))
 rng = np.random.default_rng(7)
 bg = Image.new("RGB", (W, H), tuple(int(c) for c in BG))
 bok = Image.new("RGB", (W, H), (0, 0, 0)); bd = ImageDraw.Draw(bok)
-bubbles = [(rng.uniform(0, W), rng.uniform(TOP1, BOT0), rng.uniform(8, 40), rng.uniform(10, 28), rng.uniform(0.3, 1.0)) for _ in range(45)]
+bubbles = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(8, 40), rng.uniform(10, 28), rng.uniform(0.3, 1.0)) for _ in range(45)]
 
 def bokeh_layer(t):
     im = Image.new("RGB", (W // 4, H // 4), (0, 0, 0)); d = ImageDraw.Draw(im)
     for x, y, r, c, sp in bubbles:
-        yy = (y - t * sp * 25 - TOP1) % (BOT0 - TOP1) + TOP1  # slow rising bubbles
+        yy = (y - t * sp * 25) % H  # slow rising bubbles
         d.ellipse([(x - r) / 4, (yy - r) / 4, (x + r) / 4, (yy + r) / 4], fill=(int(c * 0.6), int(c * 1.1), int(c * 1.5)))
     return np.asarray(im.filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR), np.float32)
 
@@ -178,6 +178,23 @@ def draw_ear(g, f, t, pe):
     if push > 0.5:
         text(f, (560, 1060), "耳膜被往內推", f_lab, CORAL, (push - 0.5) * 2 * pulse, "mm")
 
+# ---- Reels safe zone (top 14% / bottom 65% / right side for buttons) ----
+SRC0, SRC1 = 390, 1530            # rows of the original drawing that hold the scene
+SS = 0.70                          # scene scale
+DX, DY = int((W - W * SS) / 2), 462
+def safe_fit(arr):
+    """shrink the scene layer and place it inside the safe zone; returns float32 full frame"""
+    crop = Image.fromarray(arr[SRC0:SRC1])
+    sw, sh = int(W * SS), int((SRC1 - SRC0) * SS)
+    small = np.asarray(crop.resize((sw, sh), Image.LANCZOS), np.float32)
+    out = np.zeros((H, W, 3), np.float32); out[DY:DY + sh, DX:DX + sw] = small
+    return out
+BAND_TOP0, BAND_TOP1 = 250, 462    # title + subtitle band
+def fit_font(d, s, font, path, size, maxw):
+    while d.textlength(s, font=font) > maxw and size > 30:
+        size -= 2; font = F(path, size)
+    return font
+
 def frame(t):
     glow = Image.new("RGB", (W, H), (0, 0, 0)); g = ImageDraw.Draw(glow)   # glowing elements
     flat = Image.new("RGB", (W, H), (0, 0, 0)); f = ImageDraw.Draw(flat)   # crisp text, no glow
@@ -234,7 +251,7 @@ def frame(t):
     pf = seg(t, 11.5, 12.6)
     fo = 1 - seg(t, 19.2, 19.6)
     if pf > 0 and fo > 0:
-        y = 1500; x0 = 300
+        y = 1448; x0 = 300
         parts = [("P", f_math_i), (" × ", f_math), ("V", f_math_i), (" = ", f_math), ("定值", f_cjk_math)]
         widths = [g.textlength(s, font=fn) for s, fn in parts]; total = sum(widths); x = (W - total) / 2
         shown = total * pf; acc = 0
@@ -243,26 +260,27 @@ def frame(t):
             a = min(1, (shown - acc) / w_)
             text(g, (x, y), s, fn, GOLD, a * fo, "lm"); x += w_; acc += w_
         # underline sweep
-        g.line([((W - total) / 2, y + 48), ((W - total) / 2 + total * pf, y + 48)], fill=tuple(int(c * fo) for c in GOLD), width=3)
-        text(f, (W / 2, y + 90), "波以耳定律", f_lab, GREY, seg(t, 12.8, 13.6) * (1 - seg(t, 19.2, 19.6)), "mm")
+        g.line([((W - total) / 2, y + 30), ((W - total) / 2 + total * pf, y + 30)], fill=tuple(int(c * fo) for c in GOLD), width=3)
+        text(f, (W / 2, y + 58), "波以耳定律", f_lab, GREY, seg(t, 12.8, 13.6) * (1 - seg(t, 19.2, 19.6)), "mm")
     ea = seg(t, 19.4, 20.0)
     if ea > 0:
-        text(g, (W / 2, 1520), "早平衡・常平衡", F(SANS_B, 72), AQUA, ea, "mm")
+        text(g, (W / 2, 1460), "早平衡・常平衡", F(SANS_B, 72), AQUA, ea, "mm")
 
     # glow composite
     gnp = np.asarray(glow, np.float32)
     small = glow.resize((W // 4, H // 4), Image.BILINEAR)
     blur = np.asarray(small.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR), np.float32)
     dim = 1 - 0.75 * seg(t, 21.4, 22.0)
-    img = BG + bokeh_layer(t) * 0.5 + (blur * 2.2 + gnp + np.asarray(flat, np.float32)) * dim
+    content = np.clip((blur * 2.2 + gnp + np.asarray(flat, np.float32)) * dim, 0, 255).astype(np.uint8)
+    img = BG + bokeh_layer(t) * 0.5 + safe_fit(content)
     img = np.clip(img, 0, 255).astype(np.uint8)
     out = Image.fromarray(img); d = ImageDraw.Draw(out)
 
     # bands
-    d.rectangle([0, TOP0, W, TOP1], fill=BAND); d.rectangle([0, BOT0, W, BOT1], fill=BAND)
-    d.rectangle([0, 0, W, TOP0], fill=(0, 0, 0)); d.rectangle([0, BOT1, W, H], fill=(0, 0, 0))
-    d.text((W / 2, (TOP0 + TOP1) / 2 - 6), "下潛時，耳朵為什麼要平衡？", font=f_title, fill=WHITE, anchor="mm")
-    d.text((W / 2, BOT1 - 34), "小琉球・奧之海潛水", font=f_brand, fill=(170, 200, 220), anchor="mm")
+    d.rectangle([0, BAND_TOP0, W, BAND_TOP1], fill=BAND)
+    d.line([(W / 2 - 300, 362), (W / 2 + 300, 362)], fill=(40, 95, 130), width=2)
+    d.text((W / 2, 306), "下潛時，耳朵為什麼要平衡？", font=f_title, fill=WHITE, anchor="mm")
+    d.text((W / 2, 1290), "小琉球・奧之海潛水", font=f_brand, fill=(150, 180, 200), anchor="mm")
     ta = seg(t, 21.6, 22.3)
     if ta > 0:
         tl = Image.new("RGB", (W, H), (0, 0, 0)); td = ImageDraw.Draw(tl)
@@ -274,7 +292,7 @@ def frame(t):
         if a_ <= t < b_:
             al = min(1, (t - a_) / 0.2, (b_ - t) / 0.2)
             c = tuple(int(BAND[k] + (WHITE[k] - BAND[k]) * al) for k in range(3))
-            d.text((W / 2, BOT0 + 82), s, font=f_sub, fill=c, anchor="mm")
+            d.text((W / 2, 412), s, font=fit_font(d, s, f_sub, SANS_B, 46, 860), fill=c, anchor="mm")
     return out
 
 if PREVIEW:

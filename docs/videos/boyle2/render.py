@@ -22,8 +22,8 @@ SANS_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 def F(path, size, idx=3):   # index 3 = Traditional Chinese
     return ImageFont.truetype(path, size, index=idx)
 
-f_title = F(SANS_B, 64); f_sub = F(SANS_B, 46); f_lab = F(SANS_R, 38)
-f_tick = F(SANS_R, 34); f_brand = F(SANS_R, 30); f_delta = F(SANS_B, 44); f_big = F(SANS_B, 72)
+f_title = F(SANS_B, 64); f_sub = F(SANS_B, 46); f_lab = F(SANS_R, 46)
+f_tick = F(SANS_R, 42); f_brand = F(SANS_R, 30); f_delta = F(SANS_B, 44); f_big = F(SANS_B, 72)
 
 BAND = (12, 58, 92)
 BG = np.array([6, 12, 20], np.float32)
@@ -42,11 +42,11 @@ def sc(col, a): return tuple(int(c * max(0, min(1, a))) for c in col)
 def lerp(c1, c2, k): return tuple(int(a + (b - a) * k) for a, b in zip(c1, c2))
 
 rng = np.random.default_rng(7)
-bubbles = [(rng.uniform(0, W), rng.uniform(TOP1, BOT0), rng.uniform(8, 40), rng.uniform(10, 28), rng.uniform(0.3, 1.0)) for _ in range(45)]
+bubbles = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(8, 40), rng.uniform(10, 28), rng.uniform(0.3, 1.0)) for _ in range(45)]
 def bokeh_layer(t):
     im = Image.new("RGB", (W // 4, H // 4), (0, 0, 0)); d = ImageDraw.Draw(im)
     for x, y, r, c, sp in bubbles:
-        yy = (y - t * sp * 25 - TOP1) % (BOT0 - TOP1) + TOP1
+        yy = (y - t * sp * 25) % H
         d.ellipse([(x - r) / 4, (yy - r) / 4, (x + r) / 4, (yy + r) / 4], fill=(int(c * 0.6), int(c * 1.1), int(c * 1.5)))
     return np.asarray(im.filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR), np.float32)
 
@@ -150,7 +150,7 @@ def draw_lungs(g, f, t):
                 for dx, dy in ((40, 80), (-10, 120), (70, 10)):
                     g.line([(bx, by), (bx + side * dx * s, by + dy * s)], fill=sc(col, 0.6), width=3)
     lab = seg(t, S[7] + 0.6, S[7] + 1.2) * fade
-    text(f, (LX, 1400), "肺", f_lab, GREY, lab, "mm")
+    text(f, (LX, 1250), "肺", f_lab, GREY, lab, "mm")
     # breath-hold: airway closed
     hold = seg(t, S[7] + 0.4, S[7] + 0.9) * (1 - seg(t, S[9], S[9] + 0.4))
     if hold > 0:
@@ -180,7 +180,7 @@ def draw_lungs(g, f, t):
             x = cx + side * 132 * s; y = cy - 60
             zig = [(x, y), (x + side * 18, y + 16), (x - side * 4, y + 30), (x + side * 16, y + 48)]
             g.line(zig, fill=sc(CORAL, wa * pulse), width=4)
-        text(g, (LX, 1460), "肺部過度擴張", F(SANS_B, 60), CORAL, wa * pulse, "mm")
+        text(g, (LX, 1440), "肺部過度擴張", F(SANS_B, 60), CORAL, wa * pulse, "mm")
     # breathing out: bubbles from the mouth
     bo = seg(t, S[9], S[9] + 0.4) * (1 - seg(t, S[11] - 0.2, S[11] + 0.4))
     if bo > 0:
@@ -188,6 +188,23 @@ def draw_lungs(g, f, t):
             u = ((t - S[9]) * 0.45 + k / 8) % 1.0
             x = LX + 18 * math.sin(u * 9 + k); y = MOUTH - 20 - u * 220; r = 6 + 10 * u
             g.ellipse([x - r, y - r, x + r, y + r], outline=sc(WHITE, bo * (1 - u)), width=3)
+
+# ---- Reels safe zone (top 14% / bottom 65% / right side for buttons) ----
+SRC0, SRC1 = 390, 1530            # rows of the original drawing that hold the scene
+SS = 0.70                          # scene scale
+DX, DY = int((W - W * SS) / 2), 462
+def safe_fit(arr):
+    """shrink the scene layer and place it inside the safe zone; returns float32 full frame"""
+    crop = Image.fromarray(arr[SRC0:SRC1])
+    sw, sh = int(W * SS), int((SRC1 - SRC0) * SS)
+    small = np.asarray(crop.resize((sw, sh), Image.LANCZOS), np.float32)
+    out = np.zeros((H, W, 3), np.float32); out[DY:DY + sh, DX:DX + sw] = small
+    return out
+BAND_TOP0, BAND_TOP1 = 250, 462    # title + subtitle band
+def fit_font(d, s, font, path, size, maxw):
+    while d.textlength(s, font=font) > maxw and size > 30:
+        size -= 2; font = F(path, size)
+    return font
 
 def frame(t):
     glow = Image.new("RGB", (W, H), (0, 0, 0)); g = ImageDraw.Draw(glow)
@@ -254,26 +271,27 @@ def frame(t):
             text(f, (BX + 250, ydep(30) + 130), "水壓變小", f_lab, AQUA, pr * ba, "mm")
         # "the shallower, the faster"
         fa = seg(t, S[6] + 0.3, S[6] + 0.9) * ba
-        text(g, (W / 2, 1500), "越淺，膨脹越快", f_big, CORAL, fa, "mm")
+        text(g, (W / 2, 1440), "越淺，膨脹越快", f_big, CORAL, fa, "mm")
 
     if t > S[7] - 0.4:
         draw_lungs(g, f, t)
 
     na = seg(t, S[9] + 0.3, S[9] + 0.9) * (1 - seg(t, S[10], S[10] + 0.3))
-    text(g, (W / 2, 1500), "絕對不要憋氣", f_big, CORAL, na, "mm")
+    text(g, (W / 2, 1440), "絕對不要憋氣", f_big, CORAL, na, "mm")
     ra = seg(t, S[10] + 0.1, S[10] + 0.6) * (1 - seg(t, S[11], S[11] + 0.4))
-    text(g, (W / 2, 1500), "正常呼吸・慢慢上升", f_big, AQUA, ra, "mm")
+    text(g, (W / 2, 1440), "正常呼吸・慢慢上升", f_big, AQUA, ra, "mm")
 
     gnp = np.asarray(glow, np.float32)
     blur = np.asarray(glow.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR), np.float32)
     dim = 1 - 0.75 * seg(t, S[11] - 0.2, S[11] + 0.4)
-    img = BG + bokeh_layer(t) * 0.5 + (blur * 2.2 + gnp + np.asarray(flat, np.float32)) * dim
+    content = np.clip((blur * 2.2 + gnp + np.asarray(flat, np.float32)) * dim, 0, 255).astype(np.uint8)
+    img = BG + bokeh_layer(t) * 0.5 + safe_fit(content)
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(out)
 
-    d.rectangle([0, TOP0, W, TOP1], fill=BAND); d.rectangle([0, BOT0, W, BOT1], fill=BAND)
-    d.rectangle([0, 0, W, TOP0], fill=(0, 0, 0)); d.rectangle([0, BOT1, W, H], fill=(0, 0, 0))
-    d.text((W / 2, (TOP0 + TOP1) / 2 - 6), "上升時，為什麼不能憋氣？", font=f_title, fill=WHITE, anchor="mm")
-    d.text((W / 2, BOT1 - 34), "小琉球・奧之海潛水", font=f_brand, fill=(170, 200, 220), anchor="mm")
+    d.rectangle([0, BAND_TOP0, W, BAND_TOP1], fill=BAND)
+    d.line([(W / 2 - 300, 362), (W / 2 + 300, 362)], fill=(40, 95, 130), width=2)
+    d.text((W / 2, 306), "上升時，為什麼不能憋氣？", font=f_title, fill=WHITE, anchor="mm")
+    d.text((W / 2, 1290), "小琉球・奧之海潛水", font=f_brand, fill=(150, 180, 200), anchor="mm")
     ta = seg(t, S[11] + 0.1, S[11] + 0.8)
     if ta > 0:
         tl = Image.new("RGB", (W, H), (0, 0, 0)); td = ImageDraw.Draw(tl)
@@ -286,7 +304,7 @@ def frame(t):
         b_ += 0.3
         if a_ - 0.15 <= t < b_:
             al = min(1, (t - a_ + 0.15) / 0.2, (b_ - t) / 0.2)
-            d.text((W / 2, BOT0 + 82), s, font=f_sub, fill=lerp(BAND, WHITE, al), anchor="mm")
+            d.text((W / 2, 412), s, font=fit_font(d, s, f_sub, SANS_B, 46, 860), fill=lerp(BAND, WHITE, al), anchor="mm")
     return out
 
 if PREVIEW:
